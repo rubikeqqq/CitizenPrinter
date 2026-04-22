@@ -1,0 +1,37 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.4.11626.88
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CitizenPrinter", "CitizenPrinter\CitizenPrinter.csproj", "{3EAD5919-81E1-41E5-BA4A-2D5EC8D6F64E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CitizenDlls", "CitizenDlls\CitizenDlls.csproj", "{447A12E2-1F7F-4698-A7FB-FD6A32BC6F1E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Common", "Common\Common.csproj", "{0849ECE5-855B-4DEB-989D-8AF91D661DE1}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{3EAD5919-81E1-41E5-BA4A-2D5EC8D6F64E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3EAD5919-81E1-41E5-BA4A-2D5EC8D6F64E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3EAD5919-81E1-41E5-BA4A-2D5EC8D6F64E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3EAD5919-81E1-41E5-BA4A-2D5EC8D6F64E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{447A12E2-1F7F-4698-A7FB-FD6A32BC6F1E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{447A12E2-1F7F-4698-A7FB-FD6A32BC6F1E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{447A12E2-1F7F-4698-A7FB-FD6A32BC6F1E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{447A12E2-1F7F-4698-A7FB-FD6A32BC6F1E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0849ECE5-855B-4DEB-989D-8AF91D661DE1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0849ECE5-855B-4DEB-989D-8AF91D661DE1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0849ECE5-855B-4DEB-989D-8AF91D661DE1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0849ECE5-855B-4DEB-989D-8AF91D661DE1}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {3AD08821-ECDA-49D6-BEBF-D248AE872F36}
+	EndGlobalSection
+EndGlobal
