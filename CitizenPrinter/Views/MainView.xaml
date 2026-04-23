@@ -1,8 +1,9 @@
-﻿<Window
+﻿<hc:Window
     x:Class="CitizenPrinter.Views.MainView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:hc="https://handyorg.github.io/handycontrol"
     xmlns:local="clr-namespace:CitizenPrinter.Views"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:vm="clr-namespace:CitizenPrinter.ViewModels"
@@ -11,7 +12,7 @@
     Height="600"
     WindowStartupLocation="CenterScreen"
     mc:Ignorable="d">
-    <Window.Resources>
+    <hc:Window.Resources>
         <!--  菜单项样式  -->
         <Style x:Key="MenuItemStyle" TargetType="ListBoxItem">
             <Setter Property="Height" Value="50" />
@@ -62,13 +63,25 @@
         <DataTemplate DataType="{x:Type vm:RepaintViewModel}">
             <local:RepaintView />
         </DataTemplate>
-    </Window.Resources>
+    </hc:Window.Resources>
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
-        <Border Padding="1,0" Background="#778899">
+        <StackPanel
+            Margin="1"
+            Background="#7EC0EE"
+            Orientation="Horizontal">
+            <TextBlock
+                Margin="10,0"
+                VerticalAlignment="Center"
+                FontFamily="{StaticResource FontPath}"
+                FontSize="24"
+                FontWeight="Bold"
+                Text="&#xe630;" />
+
             <ListBox
                 Padding="0"
                 Background="Transparent"
@@ -93,7 +106,40 @@
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
-        </Border>
+        </StackPanel>
         <ContentControl Grid.Row="1" Content="{Binding SelectedMenuItem.ViewModel}" />
+        <StatusBar
+            Grid.Row="2"
+            Padding="0"
+            Background="#E0EEE0"
+            ItemsSource="{Binding StatuItems}">
+            <StatusBar.ItemTemplate>
+                <DataTemplate>
+                    <Border
+                        Margin="0"
+                        BorderBrush="#808080"
+                        BorderThickness="0"
+                        CornerRadius="3">
+                        <StackPanel
+                            Margin="2"
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal">
+                            <Ellipse
+                                Width="16"
+                                Height="16"
+                                Margin="5,0"
+                                VerticalAlignment="Center"
+                                Fill="{Binding BackColor}"
+                                Stroke="Gray"
+                                StrokeThickness="0.5" />
+                            <TextBlock
+                                Margin="5,0"
+                                VerticalAlignment="Center"
+                                Text="{Binding StatuName}" />
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </StatusBar.ItemTemplate>
+        </StatusBar>
     </Grid>
-</Window>
+</hc:Window>

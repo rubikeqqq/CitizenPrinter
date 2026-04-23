@@ -9,6 +9,10 @@ namespace CitizenPrinter.Services
     {
         private readonly IServiceProvider _serviceProvider;
 
+        /// <summary>
+        /// 登录弹窗服务
+        /// </summary>
+        /// <param name="serviceProvider">服务提供程序</param>
         public LoginDialogService(IServiceProvider serviceProvider)
         {
             _serviceProvider = serviceProvider;

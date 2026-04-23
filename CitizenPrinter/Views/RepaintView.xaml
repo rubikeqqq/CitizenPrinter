@@ -7,8 +7,8 @@
     xmlns:local="clr-namespace:CitizenPrinter.Views"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:system="clr-namespace:System;assembly=mscorlib"
-    d:DesignHeight="450"
-    d:DesignWidth="800"
+    d:DesignHeight="600"
+    d:DesignWidth="1000"
     mc:Ignorable="d">
     <UserControl.Resources>
         <Style BasedOn="{StaticResource ButtonPrimary}" TargetType="Button">
@@ -51,24 +51,26 @@
         <DataGrid
             Grid.Row="1"
             Margin="1"
+            HorizontalContentAlignment="Center"
             hc:DataGridAttach.CanUnselectAllWithBlankArea="True"
             AutoGenerateColumns="False"
             HeadersVisibility="Column"
+            IsReadOnly="True"
             ItemsSource="{Binding HistoryRes}"
-            RowHeaderWidth="60"
+            RowHeight="40"
             SelectedItem="{Binding SelectedHistoryRes}">
             <DataGrid.Columns>
                 <DataGridTextColumn
                     Width="1.2*"
                     Binding="{Binding Time}"
                     CanUserResize="False"
-                    Header="标签条码"
+                    Header="打印时间"
                     IsReadOnly="True" />
 
                 <DataGridTextColumn
                     Width="2*"
                     Binding="{Binding SN}"
-                    Header="打印时间" />
+                    Header="标签条码" />
 
                 <DataGridTextColumn
                     Width="*"

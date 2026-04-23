@@ -6,9 +6,17 @@ namespace CitizenPrinter.Models
     {
         public StringValueWithTokenModel(string value) : base(value)
         {
-            
+
         }
 
+        public string? Token { get; set; } = string.Empty;
+    }
+
+    public class BoolValueWithTokenModel : ValueChangedMessage<bool>
+    {
+        public BoolValueWithTokenModel(bool value) : base(value)
+        {
+        }
         public string? Token { get; set; } = string.Empty;
     }
 }

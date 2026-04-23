@@ -109,8 +109,12 @@ namespace CitizenPrinter.ViewModels
             {
                 string sn = row["SN"].ToString() ?? string.Empty;
                 DateTime time = (DateTime)row["Time"];
+                var gys = row["GYS"].ToString() ?? string.Empty;
+                var ljh = row["LJH"].ToString() ?? string.Empty;
+                var scpch = row["SCPCH"].ToString() ?? string.Empty;
+                var scxlh = row["SCXLH"].ToString() ?? string.Empty;
                 // Add to ListView or other UI elements
-                HistoryRes.Add(new SqlCodeModel { SN = sn, Time = time! });
+                HistoryRes.Add(new SqlCodeModel { SN = sn, Time = time, GYS = gys, LJH = ljh, SCPCH = scpch, SCXLH = scxlh });
             }
         }
 

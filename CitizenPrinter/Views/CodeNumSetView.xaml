@@ -20,7 +20,7 @@
                 <TextBlock
                     Height="30"
                     FontSize="20"
-                    Text="{Binding Sn}" />
+                    Text="{Binding SerialNumber}" />
             </StackPanel>
             <StackPanel Margin="0,30,0,0">
                 <TextBlock
@@ -30,7 +30,7 @@
                 <TextBox
                     Height="30"
                     FontSize="20"
-                    Text="{Binding PrintNum, Mode=TwoWay}" />
+                    Text="{Binding InputPrintNumText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
             </StackPanel>
             <Button
                 Width="100"

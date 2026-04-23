@@ -17,7 +17,7 @@ namespace CitizenPrinter.Views
     /// <summary>
     /// MainViewModel.xaml 的交互逻辑
     /// </summary>
-    public partial class MainView : Window
+    public partial class MainView : HandyControl.Controls.Window
     {
         public MainView()
         {

@@ -10,6 +10,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Fonts\iconfont.ttf" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Reference Include="CSJLabelLib">
       <HintPath>..\CitizenDlls\CSJLabelLib.dll</HintPath>
     </Reference>
@@ -24,6 +28,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Common\Common.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Fonts\iconfont.ttf" />
   </ItemGroup>
 
 </Project>

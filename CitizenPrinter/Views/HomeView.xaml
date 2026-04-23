@@ -15,8 +15,8 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
             <Grid.RowDefinitions>
-                <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
             <Border
@@ -35,7 +35,7 @@
                     </Grid.RowDefinitions>
                     <StackPanel
                         Grid.Row="0"
-                        Margin="0,20"
+                        Margin="0,15"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
                         Orientation="Horizontal">
@@ -46,7 +46,7 @@
                     </StackPanel>
                     <DockPanel
                         Grid.Row="1"
-                        Margin="20,20"
+                        Margin="20,15"
                         VerticalAlignment="Center">
                         <TextBlock
                             Width="150"
@@ -61,7 +61,7 @@
                     </DockPanel>
                     <DockPanel
                         Grid.Row="2"
-                        Margin="20,20"
+                        Margin="20,15"
                         VerticalAlignment="Center">
                         <TextBlock
                             Width="150"
@@ -76,7 +76,7 @@
                     </DockPanel>
                     <DockPanel
                         Grid.Row="3"
-                        Margin="20,20"
+                        Margin="20,15"
                         VerticalAlignment="Center">
                         <TextBlock
                             Width="150"
@@ -91,7 +91,7 @@
                     </DockPanel>
                     <DockPanel
                         Grid.Row="4"
-                        Margin="20,20"
+                        Margin="20,15"
                         VerticalAlignment="Center">
                         <TextBlock
                             Width="150"
@@ -124,7 +124,7 @@
                     </Grid.RowDefinitions>
                     <StackPanel
                         Grid.Row="0"
-                        Margin="0,20"
+                        Margin="0,15"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
                         Orientation="Horizontal">
@@ -135,7 +135,7 @@
                     </StackPanel>
                     <DockPanel
                         Grid.Row="1"
-                        Margin="20,20"
+                        Margin="20,15"
                         VerticalAlignment="Center">
                         <TextBlock
                             Width="150"
@@ -150,7 +150,7 @@
                     </DockPanel>
                     <DockPanel
                         Grid.Row="2"
-                        Margin="20,20"
+                        Margin="20,15"
                         VerticalAlignment="Center">
                         <TextBlock
                             Width="150"
@@ -165,7 +165,7 @@
                     </DockPanel>
                     <DockPanel
                         Grid.Row="3"
-                        Margin="20,20"
+                        Margin="20,15"
                         VerticalAlignment="Center">
                         <TextBlock
                             Width="150"
@@ -180,7 +180,7 @@
                     </DockPanel>
                     <DockPanel
                         Grid.Row="4"
-                        Margin="20,20"
+                        Margin="20,15"
                         VerticalAlignment="Center">
                         <TextBlock
                             Width="150"

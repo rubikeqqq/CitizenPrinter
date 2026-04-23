@@ -1,9 +1,6 @@
 ﻿using CitizenPrinter.Models;
 using com.citizen.sdk.LabelPrint;
 using Common.Core;
-using System.Net;
-using System.Reflection;
-using System.Windows;
 
 namespace CitizenPrinter
 {
@@ -144,32 +141,29 @@ namespace CitizenPrinter
         }
 
         /// <summary>
-        /// 【修复】打印前检查状态：等待标签被取走
+        /// 等待打印机进入剥离状态
         /// </summary>
-        private ResInfo CheckLabelTakenStatus(string address)
+        public async Task WaitForPeelingAsync(string address, CancellationToken cancellationToken = default)
         {
             try
             {
-                // 连接
                 var connectRes = _printer?.Connect(3, address);
                 if (connectRes != LabelConst.CLS_SUCCESS)
-                    return new ResInfo { Result = false, Error = $"连接失败：{connectRes}" };
-
-                // 刷新状态
-                _printer?.PrinterCheck();
-
-                // 【修复】正确等待：只要等待取标=1，就一直等
-                while (_printer?.GetWaitingForPeeling() == 1)
                 {
-                    Thread.Sleep(1000);
-                    _printer?.PrinterCheck();
+                    throw new InvalidOperationException($"连接打印机失败：{connectRes}");
                 }
 
-                return new ResInfo { Result = true };
+                _printer?.PrinterCheck();
+
+                while (_printer?.GetWaitingForPeeling() != 1)
+                {
+                    LogHelper.Info("打印机等待剥离状态...");
+                    await Task.Delay(1000, cancellationToken);
+                    _printer?.PrinterCheck();
+                }
             }
             finally
             {
-                // 【修复】无论如何都断开连接（防止泄漏）
                 _printer?.Disconnect();
             }
         }

@@ -1,48 +1,50 @@
-﻿using CitizenPrinter.Models;
+using CitizenPrinter.Models;
 using CitizenPrinter.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.Extensions.DependencyInjection;
 using System.Collections.ObjectModel;
+using System.Windows.Media;
 
 namespace CitizenPrinter.ViewModels
 {
-    public partial class MainViewModel : ObservableObject
+    public partial class MainViewModel : ObservableRecipient, IRecipient<BoolValueWithTokenModel>
     {
         private readonly ILoginDialogService _loginDialogService;
 
         public ObservableCollection<MenuItemModel> MenuItems { get; set; }
 
+        public ObservableCollection<StatuViewModel> StatuItems { get; set; }
+
+        [ObservableProperty]
         private MenuItemModel? _selectedMenuItem;
-
-        public MenuItemModel? SelectedMenuItem
-        {
-            get => _selectedMenuItem;
-            set
-            {
-                //如果选择的还是首页 则退出
-                if (ReferenceEquals(_selectedMenuItem, value))
-                {
-                    return;
-                }
-
-                if (value is null)
-                {
-                    SetProperty(ref _selectedMenuItem, null);
-                    return;
-                }
-
-                if (!IsHomeMenuItem(value) && !_loginDialogService.ShowDialog())
-                {
-                    OnPropertyChanged(nameof(SelectedMenuItem));
-                    return;
-                }
-                SetProperty(ref _selectedMenuItem, value);
-            }
-        }
 
         public MainViewModel(ILoginDialogService loginDialogService)
         {
             _loginDialogService = loginDialogService;
+
+            WeakReferenceMessenger.Default.Register<BoolValueWithTokenModel, string>(this, "ScanStatu");
+            IsActive = true;
+
+            // 初始化扫码枪状态
+            StatuItems = new ObservableCollection<StatuViewModel>
+            {
+                new StatuViewModel
+                {
+                    StatuName = "扫码枪",
+                    BackColor = Brushes.Gray
+                },
+                new StatuViewModel
+                {
+                    StatuName = "打印机1",
+                    BackColor = Brushes.Gray
+                },
+                new StatuViewModel
+                {
+                    StatuName = "打印机2",
+                    BackColor = Brushes.Gray
+                }
+            };
 
             MenuItems = new ObservableCollection<MenuItemModel>
             {
@@ -76,14 +78,10 @@ namespace CitizenPrinter.ViewModels
             _selectedMenuItem = MenuItems[0];
         }
 
-        private bool IsHomeMenuItem(MenuItemModel menuItem)
-        {
-            return ReferenceEquals(menuItem, GetHomeMenuItem());
-        }
 
-        private MenuItemModel? GetHomeMenuItem()
+        public void Receive(BoolValueWithTokenModel message)
         {
-            return MenuItems.Count > 0 ? MenuItems[0] : null;
+            StatuItems[0].BackColor = message.Value ? Brushes.Green : Brushes.Gray;
         }
     }
 }

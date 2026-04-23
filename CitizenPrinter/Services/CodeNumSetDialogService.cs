@@ -24,7 +24,8 @@ namespace CitizenPrinter.Services
             return Application.Current.Dispatcher.Invoke<int?>(() =>
             {
                 var viewModel = _serviceProvider.GetRequiredService<CodeNumSetViewModel>();
-                viewModel.Sn = sn;
+                viewModel.SerialNumber = sn;
+                viewModel.InputPrintNumText = "1";
 
                 var view = new CodeNumSetView
                 {
@@ -35,7 +36,7 @@ namespace CitizenPrinter.Services
 
                 viewModel.CloseAction = success => view.DialogResult = success;
 
-                return view.ShowDialog() == true ? viewModel.PrintNum : null;
+                return view.ShowDialog() == true ? viewModel.ConfirmedPrintNum : null;
             });
         }
     }

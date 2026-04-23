@@ -2,7 +2,7 @@
 
 namespace CitizenPrinter.Models
 {
-    public class PrintStatu
+    public class PrintStatuModel
     {
         public string? Statu { get; set; }
 

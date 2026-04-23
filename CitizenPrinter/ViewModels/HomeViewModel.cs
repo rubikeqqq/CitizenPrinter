@@ -1,9 +1,9 @@
 ﻿using CitizenPrinter.Models;
 using CitizenPrinter.Services;
-using CitizenPrinter.Views;
 using Common.Core;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
+using HandyControl.Data;
 using Microsoft.Extensions.DependencyInjection;
 using System.Data;
 using System.Windows;
@@ -14,13 +14,29 @@ namespace CitizenPrinter.ViewModels
     public partial class HomeViewModel : ObservableRecipient,
         IRecipient<SettingCodeAndLabelModel>, IRecipient<StringValueWithTokenModel>
     {
-        private readonly ICodeNumSetDialogService _codeNumSetDialogService;
+        private readonly INumDialogService _numDialogService;
+        private readonly string _codePrinterAddress;
+        private readonly string _nameplatePrinterAddress;
+        private readonly PrinterHelper _codePrinter;
+        private readonly PrinterHelper _nameplatePrinter;
 
         [ObservableProperty]
         private CodeModel? _codeModel;
 
         [ObservableProperty]
         private NameplateModel? _nameplateModel;
+
+        /// <summary>
+        /// 设置的打印数量
+        /// </summary>
+        [ObservableProperty]
+        private int _printSetNum;
+
+        /// <summary>
+        /// 当前打印
+        /// </summary>
+        [ObservableProperty]
+        private PrintStatuModel? _printStatu;
 
         private Scan? _scan;
 
@@ -35,17 +51,7 @@ namespace CitizenPrinter.ViewModels
 
         SysConfig? _sysConfig;
 
-        /// <summary>
-        /// 设置的打印数量
-        /// </summary>
-        [ObservableProperty]
-        private int _printSetNum;
 
-        /// <summary>
-        /// 当前打印
-        /// </summary>
-        [ObservableProperty]
-        private PrintStatu? _printStatu;
 
         /// <summary>
         /// 当前序列号
@@ -64,19 +70,29 @@ namespace CitizenPrinter.ViewModels
 
         DateTime? _lastDay = DateTime.Today;  //上次检查的日期
 
-        public HomeViewModel(ICodeNumSetDialogService codeNumSetDialogService)
+        public HomeViewModel(INumDialogService numDialogService)
         {
             IsActive = true;
 
             WeakReferenceMessenger.Default.Register<StringValueWithTokenModel, string>(this, "GYS");
 
-            _codeNumSetDialogService = codeNumSetDialogService;
+            _numDialogService = numDialogService;
             LoadData();
+            _codePrinterAddress = _sysConfig?.CodePrinterUsb ?? "USB001";
+            _nameplatePrinterAddress = _sysConfig?.NameplatePrinterUsb ?? "USB002";
+            _codePrinter = new PrinterHelper(_codePrinterAddress);
+            _nameplatePrinter = new PrinterHelper(_nameplatePrinterAddress);
             _scan = new Scan(_sysConfig?.ScanIp ?? "192.168.0.164", int.Parse(_sysConfig?.ScanPort ?? "2000"));
             _scan.SendCodeEvent += _scan_SendCodeEvent;
+            _scan.ConnectStatuChangedEvent += _scan_ConnectStatuChangedEvent;
             _scan.Open();
 
-            PrintStatu = new PrintStatu { Statu = "等待扫码 ...", BackColor = Brushes.Yellow };
+            PrintStatu = new PrintStatuModel { Statu = "等待扫码 ...", BackColor = Brushes.Yellow };
+        }
+
+        private void _scan_ConnectStatuChangedEvent(object? sender, bool e)
+        {
+            WeakReferenceMessenger.Default.Send(new BoolValueWithTokenModel (e), "ScanStatu");
         }
 
         /// <summary>
@@ -107,13 +123,14 @@ namespace CitizenPrinter.ViewModels
             _gys = _gysConfig?.SelectedGys;
         }
 
-        private void _scan_SendCodeEvent(object? sender, string e)
+        private async void _scan_SendCodeEvent(object? sender, string e)
         {
             try
             {
                 //先判断是否在打印中
                 if (isPrinting)
                 {
+                    PrintStatu = new PrintStatuModel { Statu = "当前品番未打印完成，请不要重复扫码", BackColor = Brushes.OrangeRed };
                     return;
                 }
 
@@ -133,6 +150,7 @@ namespace CitizenPrinter.ViewModels
                 if (ljh != MeiBiaoCode && ljh != GuoBiaoCode)
                 {
                     MessageBox.Show(ljh);
+                    isPrinting = false;
                     return;
                 }
                 string s = string.Empty;
@@ -145,8 +163,10 @@ namespace CitizenPrinter.ViewModels
                     s = "M2AA0001";
                 }
 
+                PrintStatu = new PrintStatuModel { Statu = "扫码成功，先设置打印数量 ...", BackColor = Brushes.GreenYellow };
+
                 // 2. 弹窗输入打印数量
-                var printNum = _codeNumSetDialogService.ShowDialog(s);
+                var printNum = _numDialogService.ShowDialog(s);
 
                 if (!printNum.HasValue)
                 {
@@ -158,7 +178,7 @@ namespace CitizenPrinter.ViewModels
                 // 记录打印数量，用于最终提示
                 int totalPrint = printNum.Value;
                 PrintSetNum = totalPrint;
-                PrintStatu = new PrintStatu { Statu = "正在打印 ...", BackColor = Brushes.GreenYellow };
+                
 
                 for (int i = 0; i < totalPrint; i++)
                 {
@@ -195,7 +215,7 @@ namespace CitizenPrinter.ViewModels
                     };
 
                     // 单张打印并等待完成
-                    //bool ok = await PrinterWithPeelMonitorAsync();
+                    await PrinterWithPeelMonitorAsync(i + 1, CodeModel, NameplateModel);
                     string sn = $"{gys}{ljh}  {scxlh}";
                     //写入数据库
                     AddData(sn, gys!, ljh, scpch, scxlh);
@@ -204,30 +224,57 @@ namespace CitizenPrinter.ViewModels
                     // 打印成功，计数+1，序列号自增
                     _currentXLH++;
 
-                    Thread.Sleep(5000);
+                    await Task.Delay(5000);
                 }
                 // 5. 全部完成提示
-                PrintStatu = new PrintStatu { Statu = "当前品番打印完成", BackColor = Brushes.Green };
+                PrintStatu = new PrintStatuModel { Statu = "当前品番打印完成", BackColor = Brushes.Green };
 
 
-                //isPrinting = false;
+                isPrinting = false;
             }
             catch
             {
-                PrintStatu = new PrintStatu { Statu = "打印过程中出现错误", BackColor = Brushes.Red };
-            }
-            finally
-            {
+                PrintStatu = new PrintStatuModel { Statu = "打印过程中出现错误", BackColor = Brushes.Red };
                 isPrinting = false;
             }
         }
 
-        void Printer(string sn)
+        void Printer(CodeModel codeModel, NameplateModel nameplateModel)
         {
-            var printer = App.ServiceProvider?.GetService<PrinterHelper>();
-            printer?.PrintCode(_sysConfig?.CodePrinterUsb ?? "USB001", CodeModel!);
+            var codePrintResult = _codePrinter.PrintCode(_codePrinterAddress, codeModel);
+            if (!codePrintResult.Result)
+            {
+                throw new InvalidOperationException(codePrintResult.Error ?? "条码打印失败");
+            }
 
-            printer?.PrintLabel(_sysConfig?.NameplatePrinterUsb ?? "USB002", NameplateModel!);
+            var nameplatePrintResult = _nameplatePrinter.PrintLabel(_nameplatePrinterAddress, nameplateModel);
+            if (!nameplatePrintResult.Result)
+            {
+                throw new InvalidOperationException(nameplatePrintResult.Error ?? "铭牌打印失败");
+            }
+        }
+
+        /// <summary>
+        /// 执行打印并等待完成
+        /// </summary>
+        /// <returns></returns>
+        async Task PrinterWithPeelMonitorAsync(int index, CodeModel codeModel, NameplateModel nameplateModel)
+        {
+            try
+            {
+                PrintStatu = new PrintStatuModel { Statu = $"正在打印第 {index} 张", BackColor = Brushes.GreenYellow };
+
+                await Task.Run(() => Printer(codeModel, nameplateModel));
+
+                await Task.WhenAll(
+                    _codePrinter.WaitForPeelingAsync(_codePrinterAddress),
+                    _nameplatePrinter.WaitForPeelingAsync(_nameplatePrinterAddress));
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Error($"打印或剥离检测过程中出现错误: {ex.Message}");
+                throw;
+            }
         }
 
         /// <summary>

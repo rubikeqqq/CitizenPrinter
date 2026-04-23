@@ -1,4 +1,5 @@
 ﻿using CitizenPrinter.Models;
+using CitizenPrinter.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
@@ -18,6 +19,8 @@ namespace CitizenPrinter.ViewModels
 
         [ObservableProperty]
         private string _addOnes = string.Empty;
+
+        private readonly ILoginDialogService _loginDialogService;
 
         [RelayCommand]
         private void AddGys()
@@ -41,22 +44,26 @@ namespace CitizenPrinter.ViewModels
         [RelayCommand]
         private void Save()
         {
-            var config = App.ServiceProvider?.GetService<GysConfig>();
-            if (config != null)
+            if (_loginDialogService.ShowDialog())
             {
-                config.GysList = GysList.ToList();
-                config.SelectedGys = SelectedGys;
-                config.SaveConfig();
-                StringValueWithTokenModel model = new StringValueWithTokenModel(SelectedGys)
+                var config = App.ServiceProvider?.GetService<GysConfig>();
+                if (config != null)
                 {
-                    Token = "GYS"
-                };
-                WeakReferenceMessenger.Default.Send(model,model.Token); // 发送配置保存成功的消息
+                    config.GysList = GysList.ToList();
+                    config.SelectedGys = SelectedGys;
+                    config.SaveConfig();
+                    StringValueWithTokenModel model = new StringValueWithTokenModel(SelectedGys)
+                    {
+                        Token = "GYS"
+                    };
+                    WeakReferenceMessenger.Default.Send(model, model.Token); // 发送配置保存成功的消息
+                }
             }
         }
 
-        public GysViewModel()
+        public GysViewModel(ILoginDialogService loginDialogService)
         {
+            _loginDialogService = loginDialogService;
             var config = App.ServiceProvider?.GetService<GysConfig>()?.LoadConfig();
             GysList = new ObservableCollection<string>(config!.GysList ?? new List<string>());
             SelectedGys = config.SelectedGys;

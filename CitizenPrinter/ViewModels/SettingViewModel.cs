@@ -1,4 +1,5 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CitizenPrinter.Services;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
 using System.Collections.ObjectModel;
@@ -26,22 +27,28 @@ namespace CitizenPrinter.ViewModels
         [ObservableProperty]
         private string? _scanPort;
 
+        private readonly ILoginDialogService _loginDialogService;
+
         [RelayCommand]
         private void Save()
         {
-            var config = App.ServiceProvider?.GetService<SysConfig>();
-            if (config != null)
+            if (_loginDialogService?.ShowDialog() == true)
             {
-                config.CodePrinterUsb = CodePrinterUsb;
-                config.NameplatePrinterUsb = NameplatePrinterUsb;
-                config.ScanIp = ScanIp;
-                config.ScanPort = ScanPort;
-                config.SaveConfig();
+                var config = App.ServiceProvider?.GetService<SysConfig>();
+                if (config != null)
+                {
+                    config.CodePrinterUsb = CodePrinterUsb;
+                    config.NameplatePrinterUsb = NameplatePrinterUsb;
+                    config.ScanIp = ScanIp;
+                    config.ScanPort = ScanPort;
+                    config.SaveConfig();
+                }
             }
         }
 
-        public SettingViewModel()
+        public SettingViewModel(ILoginDialogService loginDialogService)
         {
+            _loginDialogService = loginDialogService;
             var config = App.ServiceProvider?.GetService<SysConfig>()?.LoadConfig();
             if (config != null)
             {

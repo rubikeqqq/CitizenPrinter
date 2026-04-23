@@ -18,6 +18,8 @@ namespace CitizenPrinter
 
         public event EventHandler<string>? SendCodeEvent;
 
+        public event EventHandler<bool>? ConnectStatuChangedEvent;
+
         public Scan(string ip, int port)
         {
             Ip = ip;
@@ -36,12 +38,20 @@ namespace CitizenPrinter
         private void _scan_ServerDisconnected(object? sender, TcpServerDisconnectedEventArgs e)
         {
             IsConnected = false;
+            if (ConnectStatuChangedEvent != null)
+            {
+                ConnectStatuChangedEvent.Invoke(this, IsConnected);
+            }
             LogHelper.Info($"扫码枪{Name}断开连接");
         }
 
         private void _scan_ServerConnected(object? sender, TcpServerConnectedEventArgs e)
         {
             IsConnected = true;
+            if (ConnectStatuChangedEvent != null)
+            {
+                ConnectStatuChangedEvent.Invoke(this, IsConnected);
+            }
             LogHelper.Info($"扫码枪{Name}已连接");
         }
 
